@@ -1,0 +1,27 @@
+import { CommandHandler } from 'src/commands'
+import { readConfig } from 'src/config'
+import { createFeed, Feed } from 'src/lib/db/queries/feeds'
+import { getUserId, User } from 'src/lib/db/queries/users'
+
+export const handlerAddFeed: CommandHandler = async (cmdName, ...args) => {
+  const [name, url] = args
+  if (typeof name !== 'string' || typeof url !== 'string') {
+    throw new Error(`name and url must be provided after the ${cmdName} command`)
+  }
+  // To check if url is a valid url if not this will throw
+  new URL(url)
+
+  const currentUserName = readConfig().currentUserName
+  const { id: userId } = await getUserId(currentUserName)
+
+  await createFeed(name, url, userId)
+}
+
+const printFeed = (feed: Feed, user: User): void => {
+  console.log(`ID: ${feed.id}`)
+  console.log(`Created at: ${feed.createdAt.toLocaleString()}`)
+  console.log(`Updated at: ${feed.updatedAt.toLocaleString()}`)
+  console.log(`Name: ${feed.name}`)
+  console.log(`URL: ${feed.url}`)
+  console.log(`User: ${user.name}`)
+}
