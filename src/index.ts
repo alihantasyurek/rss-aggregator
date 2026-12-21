@@ -6,6 +6,7 @@ import {
   handlerReset,
   handlerUsers,
 } from './commands/users';
+import { handlerAgg } from './commands/agg';
 
 async function main() {
   try {
@@ -14,6 +15,8 @@ async function main() {
     registerCommand(commandsRegistry, 'register', handlerRegister);
     registerCommand(commandsRegistry, 'reset', handlerReset);
     registerCommand(commandsRegistry, 'users', handlerUsers);
+    registerCommand(commandsRegistry, 'agg', handlerAgg);
+
     const [cmdName, ...args] = argv.slice(2);
     if (!cmdName) {
       throw new Error('No command provided. Please specify a command.');
