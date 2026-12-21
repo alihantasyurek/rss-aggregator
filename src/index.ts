@@ -5,21 +5,24 @@ import {
   runCommand,
 } from './commands';
 import { argv } from 'node:process';
+import { handlerRegister } from './commands/users';
 
-function main() {
+async function main() {
   try {
     const commandsRegistry: CommandsRegistry = {};
     registerCommand(commandsRegistry, 'login', handlerLogin);
+    registerCommand(commandsRegistry, 'register', handlerRegister);
     const [cmdName, ...args] = argv.slice(2);
     if (!cmdName) {
       throw new Error('No command provided. Please specify a command.');
     }
-    runCommand(commandsRegistry, cmdName, ...args);
+    await runCommand(commandsRegistry, cmdName, ...args);
+    process.exit(0);
   } catch (err: unknown) {
     if (err instanceof Error) {
       console.error(err.message);
-      process.exit(1);
     }
+    process.exit(1);
   }
 }
 

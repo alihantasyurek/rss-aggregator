@@ -1,13 +1,11 @@
 import { setUser } from './config';
+import { getUser } from './lib/db/queries/users';
 
-type CommandHandler = (cmdName: string, ...args: string[]) => void;
+export type CommandHandler = (
+  cmdName: string,
+  ...args: string[]
+) => Promise<void>;
 export type CommandsRegistry = Record<string, CommandHandler>;
-
-const getCommands = (): CommandsRegistry => {
-  return {
-    login: handlerLogin,
-  };
-};
 
 export const registerCommand = (
   registry: CommandsRegistry,
@@ -17,7 +15,7 @@ export const registerCommand = (
   registry[cmdName] = handler;
 };
 
-export const runCommand = (
+export const runCommand = async (
   registry: CommandsRegistry,
   cmdName: string,
   ...args: string[]
@@ -25,13 +23,18 @@ export const runCommand = (
   if (!registry[cmdName]) {
     throw Error(`Unknown command: "${cmdName}"`);
   }
-  registry[cmdName](cmdName, ...args);
+  await registry[cmdName](cmdName, ...args);
 };
 
-export const handlerLogin: CommandHandler = (cmdName, ...args) => {
+export const handlerLogin: CommandHandler = async (cmdName, ...args) => {
   if (!args.length) {
-    throw new Error('Please provide a username after login command');
+    throw new Error(`Please provide a username after ${cmdName} command`);
   }
-  setUser(args[0]);
-  console.log('User has been set');
+  const user = await getUser(args[0]);
+  if (!user) {
+    throw new Error(`User "${args[0]}" does not exist. Please register first.`);
+  }
+
+  setUser(user.name);
+  console.log(`${user.name} has been set`);
 };
