@@ -15,6 +15,10 @@ export const getUser = async (name: string) => {
   return result;
 };
 
+export const getUsers = async () => {
+  return await db.select().from(users);
+};
+
 export const resetUsers = async () => {
   await db.delete(users);
 };

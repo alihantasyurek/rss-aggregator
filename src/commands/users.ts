@@ -1,6 +1,11 @@
 import type { CommandHandler } from 'src/commands';
-import { setUser } from 'src/config';
-import { createUser, getUser, resetUsers } from 'src/lib/db/queries/users';
+import { readConfig, setUser } from 'src/config';
+import {
+  createUser,
+  getUser,
+  getUsers,
+  resetUsers,
+} from 'src/lib/db/queries/users';
 
 export const handlerRegister: CommandHandler = async (cmdName, ...args) => {
   if (!args.length) {
@@ -28,4 +33,19 @@ export const handlerLogin: CommandHandler = async (cmdName, ...args) => {
 export const handlerReset: CommandHandler = async (cmdName, ...args) => {
   await resetUsers();
   console.log('All users have been successfully deleted.');
+};
+
+export const handlerUsers: CommandHandler = async (cmdName, ...args) => {
+  const users = await getUsers();
+  if (!users) {
+    return console.error('No users yet!');
+  }
+
+  users.forEach(async ({ name }) => {
+    if (readConfig().currentUserName === name) {
+      console.log(`* ${name} (current)`);
+    } else {
+      console.log(`* ${name}`);
+    }
+  });
 };
