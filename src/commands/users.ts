@@ -1,6 +1,6 @@
 import type { CommandHandler } from 'src/commands';
 import { setUser } from 'src/config';
-import { createUser, getUser } from 'src/lib/db/queries/users';
+import { createUser, getUser, resetUsers } from 'src/lib/db/queries/users';
 
 export const handlerRegister: CommandHandler = async (cmdName, ...args) => {
   if (!args.length) {
@@ -23,4 +23,9 @@ export const handlerLogin: CommandHandler = async (cmdName, ...args) => {
 
   setUser(user.name);
   console.log(`${user.name} has been set`);
+};
+
+export const handlerReset: CommandHandler = async (cmdName, ...args) => {
+  await resetUsers();
+  console.log('All users have been successfully deleted.');
 };

@@ -1,12 +1,13 @@
 import { CommandsRegistry, registerCommand, runCommand } from './commands';
 import { argv } from 'node:process';
-import { handlerLogin, handlerRegister } from './commands/users';
+import { handlerLogin, handlerRegister, handlerReset } from './commands/users';
 
 async function main() {
   try {
     const commandsRegistry: CommandsRegistry = {};
     registerCommand(commandsRegistry, 'login', handlerLogin);
     registerCommand(commandsRegistry, 'register', handlerRegister);
+    registerCommand(commandsRegistry, 'reset', handlerReset);
     const [cmdName, ...args] = argv.slice(2);
     if (!cmdName) {
       throw new Error('No command provided. Please specify a command.');

@@ -14,3 +14,7 @@ export const getUser = async (name: string) => {
     .where(eq(users.name, name));
   return result;
 };
+
+export const resetUsers = async () => {
+  await db.delete(users);
+};
