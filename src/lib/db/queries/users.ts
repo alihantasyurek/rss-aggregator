@@ -14,6 +14,11 @@ export const getUser = async (name: string) => {
   return result
 }
 
+export const getUserById = async (userId: string): Promise<User> => {
+  const [result] = await db.select().from(users).where(eq(users.id, userId))
+  return result
+}
+
 export const getUsers = async () => {
   return await db.select().from(users)
 }

@@ -1,7 +1,7 @@
 import { CommandHandler } from 'src/commands'
 import { readConfig } from 'src/config'
-import { createFeed, Feed } from 'src/lib/db/queries/feeds'
-import { getUserId, User } from 'src/lib/db/queries/users'
+import { createFeed, Feed, getFeeds } from 'src/lib/db/queries/feeds'
+import { getUserById, getUserId, User } from 'src/lib/db/queries/users'
 
 export const handlerAddFeed: CommandHandler = async (cmdName, ...args) => {
   const [name, url] = args
@@ -23,5 +23,17 @@ const printFeed = (feed: Feed, user: User): void => {
   console.log(`Updated at: ${feed.updatedAt.toLocaleString()}`)
   console.log(`Name: ${feed.name}`)
   console.log(`URL: ${feed.url}`)
-  console.log(`User: ${user.name}`)
+  console.log(`User: ${user.name}\n\n`)
+}
+
+export const handlerFeeds: CommandHandler = async (cmdName, ...args) => {
+  const feeds = await getFeeds()
+  if (!feeds.length) {
+    return console.log('No feeds exist yet use addfeed command first')
+  }
+
+  for (const feed of feeds) {
+    const user = await getUserById(feed.userId)
+    printFeed(feed, user)
+  }
 }

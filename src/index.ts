@@ -2,7 +2,7 @@ import { CommandsRegistry, registerCommand, runCommand } from './commands'
 import { argv } from 'node:process'
 import { handlerLogin, handlerRegister, handlerReset, handlerUsers } from './commands/users'
 import { handlerAgg } from './commands/agg'
-import { handlerAddFeed } from './commands/feeds'
+import { handlerAddFeed, handlerFeeds } from './commands/feeds'
 
 async function main() {
   try {
@@ -13,6 +13,7 @@ async function main() {
     registerCommand(commandsRegistry, 'users', handlerUsers)
     registerCommand(commandsRegistry, 'agg', handlerAgg)
     registerCommand(commandsRegistry, 'addfeed', handlerAddFeed)
+    registerCommand(commandsRegistry, 'feeds', handlerFeeds)
 
     const [cmdName, ...args] = argv.slice(2)
     if (!cmdName) {
@@ -28,4 +29,4 @@ async function main() {
   }
 }
 
-main()
+void main()
