@@ -1,5 +1,6 @@
 import { CommandHandler } from 'src/commands'
 import { readConfig } from 'src/config'
+import { createFeedFollow } from 'src/lib/db/queries/feedFollows'
 import { createFeed, Feed, getFeeds } from 'src/lib/db/queries/feeds'
 import { getUserById, getUserId, User } from 'src/lib/db/queries/users'
 
@@ -14,7 +15,17 @@ export const handlerAddFeed: CommandHandler = async (cmdName, ...args) => {
   const currentUserName = readConfig().currentUserName
   const { id: userId } = await getUserId(currentUserName)
 
-  await createFeed(name, url, userId)
+  const feed = await createFeed(name, url, userId)
+  if (!feed) {
+    throw new Error('Failed to retrieve the newly created feed')
+  }
+
+  const feedFollow = await createFeedFollow(userId, feed.id)
+  if (!feedFollow) {
+    throw new Error('Failed to retrieve the newly created feed follow')
+  }
+  console.log(`USER: ${feedFollow.userName}`)
+  console.log(`FEED: ${feedFollow.feedName}`)
 }
 
 const printFeed = (feed: Feed, user: User): void => {

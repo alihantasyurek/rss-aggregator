@@ -15,6 +15,13 @@
       "when": 1797870876796,
       "tag": "0001_sturdy_human_cannonball",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797880956185,
+      "tag": "0002_bumpy_lionheart",
+      "breakpoints": true
     }
   ]
 }
