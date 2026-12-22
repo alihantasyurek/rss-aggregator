@@ -1,4 +1,6 @@
 import { XMLParser } from 'fast-xml-parser'
+import { getNextFeedToFetch, markFeedFetched } from './lib/db/queries/feeds'
+import { createPost } from './lib/db/queries/posts'
 
 type RSSFeed = {
   channel: {
@@ -71,4 +73,36 @@ export const fetchFeed = async (feedURL: string): Promise<RSSFeed> => {
       item: validItems,
     },
   }
+}
+
+export const scrapeFeeds = async () => {
+  const nextFeedToFetch = await getNextFeedToFetch()
+  if (!nextFeedToFetch) {
+    return console.log('No feeds available to fetch.')
+  }
+  const fetchedFeed = await fetchFeed(nextFeedToFetch.url)
+  if (!fetchedFeed) {
+    return console.error(`Failed to fetch feed: ${nextFeedToFetch.url}`)
+  }
+
+  await markFeedFetched(nextFeedToFetch.id)
+
+  for (const item of fetchedFeed.channel.item) {
+    const { title, link, description, pubDate } = item
+    if (!link) {
+      continue
+    }
+    await createPost({
+      feedId: nextFeedToFetch.id,
+      title,
+      url: link,
+      description,
+      publishedAt: parsePublishedAt(pubDate),
+    })
+  }
+}
+
+const parsePublishedAt = (pubDate: string): Date | undefined => {
+  const parsedDate = new Date(pubDate)
+  return Number.isNaN(parsedDate.getTime()) ? undefined : parsedDate
 }

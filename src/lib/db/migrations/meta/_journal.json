@@ -22,6 +22,27 @@
       "when": 1797880956185,
       "tag": "0002_bumpy_lionheart",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797935681943,
+      "tag": "0003_abnormal_molten_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797935773201,
+      "tag": "0004_silky_bastion",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797950180555,
+      "tag": "0005_uneven_wonder_man",
+      "breakpoints": true
     }
   ]
 }

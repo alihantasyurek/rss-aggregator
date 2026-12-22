@@ -5,6 +5,7 @@ import { handlerAgg } from './commands/agg'
 import { handlerAddFeed, handlerFeeds } from './commands/feeds'
 import { handlerFollow, handlerFollowing, handlerUnfollow } from './commands/feedFollows'
 import { middlewareLoggedIn } from './commands/middleware'
+import { handlerBrowse } from './commands/posts'
 
 async function main() {
   try {
@@ -19,6 +20,7 @@ async function main() {
     registerCommand(commandsRegistry, 'follow', middlewareLoggedIn(handlerFollow))
     registerCommand(commandsRegistry, 'following', middlewareLoggedIn(handlerFollowing))
     registerCommand(commandsRegistry, 'unfollow', middlewareLoggedIn(handlerUnfollow))
+    registerCommand(commandsRegistry, 'browse', middlewareLoggedIn(handlerBrowse))
 
     const [cmdName, ...args] = argv.slice(2)
     if (!cmdName) {
