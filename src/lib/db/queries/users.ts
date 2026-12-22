@@ -10,7 +10,10 @@ export const createUser = async (name: string) => {
 }
 
 export const getUser = async (name: string) => {
-  const [result] = await db.select({ name: users.name }).from(users).where(eq(users.name, name))
+  const [result] = await db
+    .select({ name: users.name, id: users.id })
+    .from(users)
+    .where(eq(users.name, name))
   return result
 }
 

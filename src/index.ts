@@ -4,6 +4,7 @@ import { handlerLogin, handlerRegister, handlerReset, handlerUsers } from './com
 import { handlerAgg } from './commands/agg'
 import { handlerAddFeed, handlerFeeds } from './commands/feeds'
 import { handlerFollow, handlerFollowing } from './commands/feedFollows'
+import { middlewareLoggedIn } from './commands/middleware'
 
 async function main() {
   try {
@@ -13,10 +14,10 @@ async function main() {
     registerCommand(commandsRegistry, 'reset', handlerReset)
     registerCommand(commandsRegistry, 'users', handlerUsers)
     registerCommand(commandsRegistry, 'agg', handlerAgg)
-    registerCommand(commandsRegistry, 'addfeed', handlerAddFeed)
+    registerCommand(commandsRegistry, 'addfeed', middlewareLoggedIn(handlerAddFeed))
     registerCommand(commandsRegistry, 'feeds', handlerFeeds)
-    registerCommand(commandsRegistry, 'follow', handlerFollow)
-    registerCommand(commandsRegistry, 'following', handlerFollowing)
+    registerCommand(commandsRegistry, 'follow', middlewareLoggedIn(handlerFollow))
+    registerCommand(commandsRegistry, 'following', middlewareLoggedIn(handlerFollowing))
 
     const [cmdName, ...args] = argv.slice(2)
     if (!cmdName) {

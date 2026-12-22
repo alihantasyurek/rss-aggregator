@@ -1,10 +1,8 @@
-import { CommandHandler } from 'src/commands'
-import { readConfig } from 'src/config'
-import { getUserId } from 'src/lib/db/queries/users'
 import { getFeedByUrl } from 'src/lib/db/queries/feeds'
 import { createFeedFollow, getFeedFollowsForUser } from 'src/lib/db/queries/feedFollows'
+import { UserCommandHandler } from './middleware'
 
-export const handlerFollow: CommandHandler = async (cmdName: string, ...args: string[]) => {
+export const handlerFollow: UserCommandHandler = async (cmdName, user, ...args) => {
   if (!args.length) {
     throw new Error(`${cmdName} needs url argument`)
   }
@@ -12,8 +10,8 @@ export const handlerFollow: CommandHandler = async (cmdName: string, ...args: st
 
   //to make it throw if it's not a valid url
   new URL(url)
-  const currentUserName = readConfig().currentUserName
-  const { id: userId } = await getUserId(currentUserName)
+
+  const { id: userId } = user
   const feed = await getFeedByUrl(url)
   if (!feed) {
     throw new Error(`Feed not found: ${url}. Use addfeed first.`)
@@ -27,9 +25,8 @@ export const handlerFollow: CommandHandler = async (cmdName: string, ...args: st
   console.log(`User: ${result.userName}`)
 }
 
-export const handlerFollowing: CommandHandler = async (cmdName: string, ...args: string[]) => {
-  const currentUserName = readConfig().currentUserName
-  const { id: userId } = await getUserId(currentUserName)
+export const handlerFollowing: UserCommandHandler = async (cmdName, user, ...args) => {
+  const { id: userId } = user
   const followedFeedFollows = await getFeedFollowsForUser(userId)
   if (!followedFeedFollows.length) {
     return console.log('You are not following any feeds yet.')
