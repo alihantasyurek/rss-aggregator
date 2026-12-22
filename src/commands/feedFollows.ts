@@ -1,5 +1,9 @@
 import { getFeedByUrl } from 'src/lib/db/queries/feeds'
-import { createFeedFollow, getFeedFollowsForUser } from 'src/lib/db/queries/feedFollows'
+import {
+  createFeedFollow,
+  deleteFeedFollows,
+  getFeedFollowsForUser,
+} from 'src/lib/db/queries/feedFollows'
 import { UserCommandHandler } from './middleware'
 
 export const handlerFollow: UserCommandHandler = async (cmdName, user, ...args) => {
@@ -36,4 +40,16 @@ export const handlerFollowing: UserCommandHandler = async (cmdName, user, ...arg
     console.log(`Feed: ${followed.feedName}`)
     console.log(`User: ${followed.userName}`)
   }
+}
+
+export const handlerUnfollow: UserCommandHandler = async (cmdName, user, ...args) => {
+  if (!args.length) {
+    throw new Error(`${cmdName} needs url argument`)
+  }
+  const [url] = args
+
+  //to make it throw if it's not a valid url
+  new URL(url)
+
+  await deleteFeedFollows(user.id, url)
 }

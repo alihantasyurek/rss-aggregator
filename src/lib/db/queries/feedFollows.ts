@@ -1,6 +1,7 @@
-import { eq, getTableColumns } from 'drizzle-orm'
+import { and, eq, getTableColumns } from 'drizzle-orm'
 import { db } from '..'
 import { feedFollows, feeds, users } from '../schema'
+import { getFeedByUrl } from './feeds'
 
 export type FeedFollows = typeof feedFollows.$inferSelect
 
@@ -28,4 +29,16 @@ export const getFeedFollowsForUser = async (userId: string) => {
     .where(eq(feedFollows.userId, userId))
 
   return result
+}
+
+export const deleteFeedFollows = async (userId: string, feedURL: string) => {
+  const feed = await getFeedByUrl(feedURL)
+  if (!feed) {
+    throw new Error(`Feed "${feedURL}" not found.`)
+  }
+
+  return db
+    .delete(feedFollows)
+    .where(and(eq(feedFollows.userId, userId), eq(feedFollows.feedId, feed.id)))
+    .returning()
 }

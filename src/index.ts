@@ -3,7 +3,7 @@ import { argv } from 'node:process'
 import { handlerLogin, handlerRegister, handlerReset, handlerUsers } from './commands/users'
 import { handlerAgg } from './commands/agg'
 import { handlerAddFeed, handlerFeeds } from './commands/feeds'
-import { handlerFollow, handlerFollowing } from './commands/feedFollows'
+import { handlerFollow, handlerFollowing, handlerUnfollow } from './commands/feedFollows'
 import { middlewareLoggedIn } from './commands/middleware'
 
 async function main() {
@@ -18,6 +18,7 @@ async function main() {
     registerCommand(commandsRegistry, 'feeds', handlerFeeds)
     registerCommand(commandsRegistry, 'follow', middlewareLoggedIn(handlerFollow))
     registerCommand(commandsRegistry, 'following', middlewareLoggedIn(handlerFollowing))
+    registerCommand(commandsRegistry, 'unfollow', middlewareLoggedIn(handlerUnfollow))
 
     const [cmdName, ...args] = argv.slice(2)
     if (!cmdName) {
